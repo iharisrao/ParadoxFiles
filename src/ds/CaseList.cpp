@@ -15,6 +15,7 @@ CaseList::Node* CaseList::findNode(const std::string& caseId) const
     if (tail == nullptr) {
         return nullptr;
     }
+
     Node* node = tail->next;
     do {
         if (node->data.caseId == caseId) {
@@ -22,6 +23,7 @@ CaseList::Node* CaseList::findNode(const std::string& caseId) const
         }
         node = node->next;
     } while (node != tail->next);
+
     return nullptr;
 }
 
@@ -30,8 +32,10 @@ bool CaseList::addCase(const CaseRecord& record)
     if (findNode(record.caseId) != nullptr) {
         return false;
     }
+
     Node* newNode = new Node;
     newNode->data = record;
+
     if (tail == nullptr) {
         newNode->next = newNode;
         tail = newNode;
@@ -51,6 +55,7 @@ bool CaseList::deleteCase(const std::string& caseId)
     if (tail == nullptr) {
         return false;
     }
+
     Node* previous = tail;
     Node* node = tail->next;
     do {
@@ -64,6 +69,7 @@ bool CaseList::deleteCase(const std::string& caseId)
     if (node->data.caseId != caseId) {
         return false;
     }
+
     if (nodeCount == 1) {
         delete node;
         tail = nullptr;
@@ -71,6 +77,7 @@ bool CaseList::deleteCase(const std::string& caseId)
         nodeCount = 0;
         return true;
     }
+
     previous->next = node->next;
     if (node == tail) {
         tail = previous;
@@ -78,6 +85,7 @@ bool CaseList::deleteCase(const std::string& caseId)
     if (currentNode == node) {
         currentNode = node->next;
     }
+
     delete node;
     nodeCount--;
     return true;
@@ -157,6 +165,7 @@ bool CaseList::getAt(int index, CaseRecord& result) const
     if (index < 0 || index >= nodeCount) {
         return false;
     }
+
     Node* node = tail->next;
     for (int i = 0; i < index; i++) {
         node = node->next;
@@ -175,13 +184,16 @@ void CaseList::clear()
     if (tail == nullptr) {
         return;
     }
+
     Node* node = tail->next;
     tail->next = nullptr;
+
     while (node != nullptr) {
         Node* next = node->next;
         delete node;
         node = next;
     }
+
     tail = nullptr;
     currentNode = nullptr;
     nodeCount = 0;
@@ -193,11 +205,12 @@ void CaseList::displayCases(std::ostream& out) const
         out << "No cases.\n";
         return;
     }
+
     Node* node = tail->next;
     do {
-        out << (node == currentNode ? ">" : " ")
-            << node->data.caseId << " " << node->data.title << " "
-            << node->data.difficulty << " " << node->data.status << "\n";
+        out << (node == currentNode ? "> " : "  ")
+            << node->data.caseId << " | " << node->data.title << " | "
+            << node->data.difficulty << " | " << node->data.status << "\n";
         node = node->next;
     } while (node != tail->next);
 }
@@ -208,6 +221,7 @@ void CaseList::displayChain(std::ostream& out) const
         out << "(empty circular list)\n";
         return;
     }
+
     Node* node = tail->next;
     do {
         out << "[" << node->data.caseId << "]";
@@ -217,7 +231,8 @@ void CaseList::displayChain(std::ostream& out) const
         out << " -> ";
         node = node->next;
     } while (node != tail->next);
-    out << "back to [" << tail->next->data.caseId << "] (* = current)\n";
+
+    out << "back to [" << tail->next->data.caseId << "]   (* = current)\n";
 }
 
 bool CaseList::checkLinks() const
@@ -225,6 +240,7 @@ bool CaseList::checkLinks() const
     if (tail == nullptr) {
         return nodeCount == 0 && currentNode == nullptr;
     }
+
     int counted = 0;
     Node* last = nullptr;
     Node* node = tail->next;
@@ -239,5 +255,6 @@ bool CaseList::checkLinks() const
         }
         node = node->next;
     } while (node != tail->next);
+
     return counted == nodeCount && last == tail;
 }
