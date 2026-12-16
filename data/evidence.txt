@@ -1,0 +1,18 @@
+# evidenceId|caseId|title|category|description|foundAt
+E001|C001|Broken Cabinet Lock|Physical|The cabinet was opened with a key. There are no signs of force.|Study
+E002|C001|Muddy Footprints|Physical|Fresh muddy footprints lead from the garden door to the study.|Back hallway
+E003|C001|Spare Key Record|Document|The key log shows the spare study key was taken at 9:10 PM without a signature.|Staff office
+E004|C001|Security Log|Digital|The hall camera stopped recording from 9:24 PM to 9:31 PM.|Security desk
+E005|C001|Torn Receipt|Document|Half of a jewelry appraisal receipt for a necklace, dated last week.|Library desk
+E001|C002|Interrupted Recording|Digital|The live show stops at 11:42 PM. A door closes on the tape just before the cut.|Studio A
+E002|C002|Access Card Log|Digital|Noah's access card opened the server room at 11:50 PM.|Server room
+E003|C002|Unsent Message|Digital|A draft on Daniel's phone to Olivia says he has proof about the station money.|Daniel's phone
+E004|C002|Equipment Report|Document|The feed was cut by hand from the control room desk. No equipment failed.|Control room
+E005|C002|Visitor Register|Document|Victor's 11:40 PM sign-out is written in a different pen from the rest of the page.|Reception desk
+E006|C002|Missing Backup File|Digital|The backup of the final broadcast was deleted at 11:51 PM.|Backup server
+E001|C003|Replica Canvas|Physical|A skilled copy of The Golden Hour. The paint has been dry for months.|Main gallery
+E002|C003|Gallery Access Record|Digital|The curator's key card opened the exhibition room at 10:16 PM.|Security system
+E003|C003|Restoration Note|Document|Sophia's notes from last year with the exact size and colors of the painting.|Restoration studio
+E004|C003|Camera Timeline|Digital|The gallery cameras reset from 10:14 PM to 10:19 PM.|Control room
+E005|C003|Inventory Record|Document|The frame number of The Golden Hour was changed at 10:40 PM from the curator's account.|Curator's office
+E006|C003|Delivery Document|Document|A crate from an art copy studio was delivered last month to the curator's office.|Loading bay
