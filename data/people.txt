@@ -1,0 +1,19 @@
+# personId|caseId|name|role|type|description|statement
+P001|C001|James Carter|Caretaker|Suspect|Has access to the study and keeps the spare keys.|I was in the kitchen with the chef all evening.
+P002|C001|Emily Blackwood|Owner's niece|Suspect|Argued with her uncle about the inheritance last week.|I went out to the garden for some air, nothing more.
+P003|C001|Robert Hayes|Security guard|Suspect|Responsible for the mansion's cameras and alarms.|The cameras glitch all the time. I was at my desk.
+P004|C001|Martha Quinn|Housekeeper|Witness|Has worked at the mansion for twenty years.|I saw Miss Emily come in through the garden door just before half past nine.
+P005|C001|Oscar Bell|Chef|Witness|Cooked the family dinner that night.|James was with me in the kitchen from nine until ten.
+P006|C001|Leo Marsh|Night assistant|Witness|Helps the security guard during evening events.|The hall camera went dark for a few minutes around 9:25.
+P001|C002|Victor Lane|Producer|Suspect|Runs the station and controls its money.|I left the building at 11:40, before the broadcast ended.
+P002|C002|Olivia Grant|Journalist|Suspect|Was working on a story with Daniel.|Daniel promised to send me something big tonight. It never came.
+P003|C002|Noah Brooks|Technician|Suspect|Manages the studio equipment and the server room.|I was at the gate talking to security when the feed was cut.
+P004|C002|Sara Malik|Receptionist|Witness|Signs every visitor in and out.|Mr. Lane signed out at 11:40, but I never saw him walk past my desk.
+P005|C002|Tom Fletcher|Security officer|Witness|Guards the main gate at night.|Noah was with me at the gate from 11:35 until midnight.
+P006|C002|Ben Ashby|Assistant technician|Witness|Helps Noah in the control room.|That morning Victor asked me where the backup files are kept.
+P001|C003|Adrian Cole|Curator|Suspect|Planned the private exhibition and controls the inventory.|I was greeting guests in the main hall all night.
+P002|C003|Sophia Miller|Restorer|Suspect|Restored The Golden Hour last year and can copy any style.|I finished my shift at nine and went home.
+P003|C003|Ethan Brooks|Security manager|Suspect|In charge of the gallery cameras.|The camera system had a short reset, nothing unusual.
+P004|C003|Nora Price|Museum assistant|Witness|Handles deliveries and paperwork.|A large crate came last month, addressed to Mr. Cole's office, not to restoration.
+P005|C003|Sam Doyle|Cleaner|Witness|Cleans the gallery after closing.|Ms. Miller's studio was locked and dark when I cleaned it at half past nine.
+P006|C003|Hugo Reyes|Night guard|Witness|Patrols the building at night.|Mr. Cole sent me to check the loading bay at about 10:15.

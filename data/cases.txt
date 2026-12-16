@@ -1,0 +1,4 @@
+# caseId|title|summary|location|incidentTime|difficulty|status
+C001|The Vanishing Heirloom|A valuable necklace disappears from the study of Blackwood Mansion during a family dinner.|Blackwood Mansion|9:30 PM|Easy|Open
+C002|The Last Broadcast|Radio host Daniel Reed disappears after his final live broadcast is suddenly cut off.|City Radio 88.4|11:45 PM|Medium|Open
+C003|The Museum Switch|The painting The Golden Hour is replaced with a replica during a private exhibition.|Hartwell Museum|10:15 PM|Hard|Open

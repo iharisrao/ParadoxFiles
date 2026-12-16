@@ -1,0 +1,6 @@
+# caseId|culpritId|explanation
+C001|P002|Emily took the spare key from the caretaker's board while James was in the kitchen, opened the cabinet with it and left through the garden, leaving the muddy footprints. The torn appraisal receipt shows she had already planned to sell the necklace.
+C002|P001|Victor never left the building. He cut the live feed from the control room, then used Noah's access card, which he had borrowed that day, to delete the backup file, and locked Daniel in the basement archive so the story could not go out. Daniel's unsent message to Olivia shows he was about to expose Victor for stealing station money.
+C003|P001|Adrian ordered the replica months earlier and had it delivered to his own office. He sent the night guard away at 10:15, swapped the paintings during the camera reset and changed the inventory record to hide it. Sophia had already gone home and her studio was locked.
+
+
