@@ -18,11 +18,11 @@ file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp"
 list(REMOVE_ITEM CORE_SOURCES "${CMAKE_SOURCE_DIR}/src/console_main.cpp")
 file(GLOB_RECURSE CORE_HEADERS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/*.h" "${CMAKE_SOURCE_DIR}/include/*.tpp")
 
-add_library(ParadoxCore STATIC ${CORE_SOURCES} ${CORE_HEADERS} "tests/DataLoaderTests.cpp")
+add_library(ParadoxCore STATIC ${CORE_SOURCES} ${CORE_HEADERS})
 target_include_directories(ParadoxCore PUBLIC "${CMAKE_SOURCE_DIR}/include")
 
 file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/tests/*.cpp")
-add_executable(ParadoxConsole "${CMAKE_SOURCE_DIR}/src/console_main.cpp" ${TEST_SOURCES} "tests/DataLoaderTests.cpp")
+add_executable(ParadoxConsole "${CMAKE_SOURCE_DIR}/src/console_main.cpp" ${TEST_SOURCES})
 target_include_directories(ParadoxConsole PRIVATE "${CMAKE_SOURCE_DIR}/tests")
 target_link_libraries(ParadoxConsole PRIVATE ParadoxCore)
 
