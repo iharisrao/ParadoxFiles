@@ -13,7 +13,7 @@ class CaseStamp : public QWidget
 public:
     explicit CaseStamp(QWidget* parent = nullptr)
         : QWidget(parent),
-        solved(true)
+          solved(true)
     {
         setFixedSize(360, 118);
     }

@@ -74,7 +74,7 @@ namespace
 
 PeopleScreen::PeopleScreen(CaseManager& caseManager, QWidget* parent)
     : BaseScreen(caseManager, parent),
-    adding(true)
+      adding(true)
 {
     setBackTarget(ScreenId::InvestigationRoom);
 
@@ -138,7 +138,7 @@ QWidget* PeopleScreen::buildListPanel()
         showDetail();
         syncChrome();
         listStatus->showDone(peopleCountText());
-        });
+    });
 
     QGridLayout* buttons = new QGridLayout;
     buttons->setSpacing(8);
@@ -278,6 +278,7 @@ QWidget* PeopleScreen::buildFormPage()
     typeRow->addWidget(suspectChoice);
     typeRow->addWidget(witnessChoice);
     typeRow->addStretch();
+
     Panel* box = new Panel("inset");
     QGridLayout* grid = new QGridLayout(box);
     grid->setContentsMargins(20, 18, 20, 20);
@@ -300,7 +301,7 @@ QWidget* PeopleScreen::buildFormPage()
         closeForm();
         listStatus->showDone(peopleCountText());
         detailStatus->showDone("Changes discarded.");
-        });
+    });
     connect(save, &QPushButton::clicked, this, [this]() { saveForm(); });
     connect(idField, &QLineEdit::returnPressed, this, [this]() { saveForm(); });
     connect(nameField, &QLineEdit::returnPressed, this, [this]() { saveForm(); });
@@ -346,7 +347,7 @@ void PeopleScreen::refresh()
 
     bool open = manager.hasOpenCase();
     subtitle->setText(open ? QString("CASE FILE %1 · SINGLY LINKED LIST").arg(Kit::digitsOf(manager.openCaseId()))
-        : QString("NO CASE OPEN · SINGLY LINKED LIST"));
+                           : QString("NO CASE OPEN · SINGLY LINKED LIST"));
     addButton->setEnabled(open);
     refreshButton->setEnabled(open);
     search->setEnabled(open);
@@ -358,8 +359,7 @@ void PeopleScreen::refresh()
     if (open) {
         listStatus->showDone(peopleCountText());
         detailStatus->showDone("Select a person to read the file.");
-    }
-    else {
+    } else {
         listStatus->showError("Open a case first.");
         detailStatus->showError("No case is open.");
     }
@@ -400,7 +400,7 @@ void PeopleScreen::rebuildRows()
             selectedId = person.personId;
         }
         RecordRow* row = new RecordRow(QString("%1 · %2").arg(Kit::qs(person.personId), Kit::qs(person.name)),
-            Kit::qs(person.role).toUpper());
+                                       Kit::qs(person.role).toUpper());
         row->setTag(person.type == "Suspect" ? "SUSPECT" : "WITNESS", person.type == "Suspect");
         row->setProperty("recordId", Kit::qs(person.personId));
         row->setCurrent(person.personId == selectedId);
@@ -410,7 +410,7 @@ void PeopleScreen::rebuildRows()
                 closeForm();
             }
             selectPerson(id);
-            });
+        });
         rowsLayout->insertWidget(rowsLayout->count() - 1, row);
     }
 
@@ -482,6 +482,7 @@ void PeopleScreen::searchPerson()
     int position = manager.people().indexOf(caseId, person.personId) + 1;
     listStatus->showDone(QString("Found %1 at node %2.").arg(Kit::qs(person.personId)).arg(position));
 }
+
 void PeopleScreen::markFieldError(QLineEdit* field, QLabel* caption, bool error)
 {
     field->setProperty("error", error);
@@ -513,8 +514,7 @@ void PeopleScreen::startForm(bool addMode)
         chooseType(true);
         idField->setFocus();
         listStatus->showDone("Fill in the new person's details.");
-    }
-    else {
+    } else {
         Person person;
         if (!manager.people().searchPerson(manager.openCaseId(), selectedId, person)) {
             listStatus->showError("Select a person first.");
@@ -554,6 +554,7 @@ void PeopleScreen::saveForm()
     person.statement = person.type == "Witness" ? Kit::ss(statementField->toPlainText().simplified()) : std::string();
 
     Result result = adding ? manager.addPerson(person) : manager.updatePerson(editingId, person);
+
     markFieldError(idField, idCaption, false);
     markFieldError(nameField, nameCaption, false);
     idErrorRow->hide();
@@ -569,8 +570,7 @@ void PeopleScreen::saveForm()
                 reason = "Person ID required.";
             }
             idField->setFocus();
-        }
-        else if (message.contains("name")) {
+        } else if (message.contains("name")) {
             markFieldError(nameField, nameCaption, true);
             reason = "Name required.";
             nameField->setFocus();
@@ -606,7 +606,7 @@ void PeopleScreen::deleteSelected()
 
     QString who = Kit::qs(person.personId) + " " + Kit::qs(person.name);
     bool sure = ConfirmDialog::ask(this, "Confirm deletion",
-        "Delete " + who + "? You can undo this with Ctrl+Z.", "Delete");
+                                   "Delete " + who + "? You can undo this with Ctrl+Z.", "Delete");
     if (!sure) {
         detailStatus->showDone("Delete cancelled.");
         return;

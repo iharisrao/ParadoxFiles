@@ -74,10 +74,10 @@ class HeaderTab : public QAbstractButton
 public:
     HeaderTab(char16_t code, const QString& caption, QWidget* parent = nullptr)
         : QAbstractButton(parent),
-        glyph(code),
-        captionText(caption),
-        count(-1),
-        active(false)
+          glyph(code),
+          captionText(caption),
+          count(-1),
+          active(false)
     {
         setAttribute(Qt::WA_Hover);
         setCursor(Qt::PointingHandCursor);
@@ -146,8 +146,7 @@ protected:
         QColor captionColor = Kit::Color::OnSurfaceVariant;
         if (active) {
             captionColor = Kit::Color::Primary;
-        }
-        else if (hovered) {
+        } else if (hovered) {
             captionColor = Kit::Color::OnSurface;
         }
         painter.setPen(captionColor);
@@ -166,8 +165,8 @@ class CaseGauge : public QWidget
 public:
     explicit CaseGauge(QWidget* parent = nullptr)
         : QWidget(parent),
-        value(0),
-        fraction(0.0)
+          value(0),
+          fraction(0.0)
     {
         setFixedSize(48, 48);
     }
@@ -224,7 +223,7 @@ namespace
 
 CaseHeader::CaseHeader(CaseManager& caseManager, ScreenId active, QWidget* parent)
     : QWidget(parent),
-    manager(caseManager)
+      manager(caseManager)
 {
     QHBoxLayout* left = new QHBoxLayout;
     left->setSpacing(16);
@@ -253,7 +252,7 @@ CaseHeader::CaseHeader(CaseManager& caseManager, ScreenId active, QWidget* paren
             if (target != active) {
                 emit tabClicked(target);
             }
-            });
+        });
         centre->addWidget(tabs[i]);
     }
     centre->addStretch();
@@ -297,8 +296,7 @@ void CaseHeader::refresh()
     CaseRecord record;
     if (manager.hasOpenCase() && manager.cases().searchCase(caseId, record)) {
         caseLine->setText(QString("ACTIVE CASE: %1 - %2").arg(Kit::qs(record.caseId), Kit::qs(record.title).toUpper()));
-    }
-    else {
+    } else {
         caseLine->setText("NO ACTIVE CASE");
     }
 

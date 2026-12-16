@@ -63,6 +63,16 @@ namespace Kit
         const char16_t VoiceOver = 0xE91F;
         const char16_t MeetingRoom = 0xEB4F;
         const char16_t PlayArrow = 0xE037;
+        const char16_t Tape = 0xE0D9;
+        const char16_t Fingerprint = 0xE90D;
+        const char16_t Videocam = 0xE04B;
+        const char16_t Label = 0xE893;
+        const char16_t ExpandMore = 0xE5CF;
+        const char16_t ChevronRight = 0xE5CC;
+        const char16_t PushPin = 0xF10D;
+        const char16_t ArrowForward = 0xE5C8;
+        const char16_t Mic = 0xE31D;
+        const char16_t Close = 0xE5CD;
     }
 
     void loadFonts();

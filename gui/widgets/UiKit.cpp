@@ -169,8 +169,8 @@ QLabel* Kit::paragraph(const QString& text, Text style, const char* tone)
 void Kit::setParagraph(QLabel* label, const QString& text, Text style)
 {
     label->setText(QString("<div style=\"line-height:%1px;\">%2</div>")
-        .arg(lineHeightFor(style))
-        .arg(text.toHtmlEscaped()));
+                       .arg(lineHeightFor(style))
+                       .arg(text.toHtmlEscaped()));
 }
 
 QLabel* Kit::icon(char16_t code, int pixelSize, const char* tone, bool filled)
@@ -268,8 +268,7 @@ QFrame* Kit::divider(bool vertical)
     line->setFrameShape(QFrame::NoFrame);
     if (vertical) {
         line->setFixedWidth(1);
-    }
-    else {
+    } else {
         line->setFixedHeight(1);
     }
     return line;

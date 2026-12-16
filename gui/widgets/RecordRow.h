@@ -6,9 +6,17 @@
 class RecordRow : public QAbstractButton
 {
 public:
+    enum class Tone
+    {
+        Teal,
+        Danger,
+        Muted
+    };
+
     RecordRow(const QString& title, const QString& subtitle, QWidget* parent = nullptr);
 
     void setTag(const QString& text, bool danger);
+    void setTag(const QString& text, Tone tone);
     void setGlyph(char16_t code);
     void setCurrent(bool current);
     bool isCurrent() const;
@@ -21,7 +29,7 @@ private:
     QString titleText;
     QString subtitleText;
     QString tagText;
-    bool tagDanger;
+    Tone tagTone;
     char16_t glyph;
     bool current;
 };

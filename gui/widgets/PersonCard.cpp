@@ -10,11 +10,11 @@ namespace
 
 PersonCard::PersonCard(const Person& person, Look cardLook, QWidget* parent)
     : QAbstractButton(parent),
-    id(person.personId),
-    name(Kit::qs(person.name)),
-    role(Kit::qs(person.role).toUpper()),
-    suspect(person.type == "Suspect"),
-    look(cardLook)
+      id(person.personId),
+      name(Kit::qs(person.name)),
+      role(Kit::qs(person.role).toUpper()),
+      suspect(person.type == "Suspect"),
+      look(cardLook)
 {
     setAttribute(Qt::WA_Hover);
     setFocusPolicy(Qt::NoFocus);
@@ -22,8 +22,7 @@ PersonCard::PersonCard(const Person& person, Look cardLook, QWidget* parent)
         setCheckable(true);
         setCursor(Qt::PointingHandCursor);
         setFixedSize(274, 268 + CLIP_ROOM);
-    }
-    else {
+    } else {
         setFixedSize(213, 173 + CLIP_ROOM);
     }
 }
@@ -46,8 +45,7 @@ void PersonCard::drawTag(QPainter& painter, const QRect& line, const QString& te
     if (filled) {
         painter.fillRect(box, tone);
         painter.setPen(Kit::Color::Background);
-    }
-    else {
+    } else {
         QColor back = Kit::Color::Background;
         back.setAlpha(153);
         painter.fillRect(box, back);
@@ -66,6 +64,7 @@ void PersonCard::paintEvent(QPaintEvent*)
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setRenderHint(QPainter::TextAntialiasing);
+
     bool big = look == Look::Suspect;
     bool chosen = big && isChecked();
     bool hovered = big && underMouse() && !chosen;
@@ -86,8 +85,7 @@ void PersonCard::paintEvent(QPaintEvent*)
     QColor border = Kit::Color::Outline;
     if (chosen) {
         border = Kit::Color::Primary;
-    }
-    else if (hovered) {
+    } else if (hovered) {
         border = Kit::Color::Primary;
         border.setAlpha(140);
     }
@@ -130,15 +128,12 @@ void PersonCard::paintEvent(QPaintEvent*)
     if (big) {
         if (chosen) {
             drawTag(painter, tagLine, "SELECTED", Kit::Color::Primary, true);
-        }
-        else {
+        } else {
             drawTag(painter, tagLine, "SUSPECT", Kit::Color::OnSurfaceVariant, false);
         }
-    }
-    else if (suspect) {
+    } else if (suspect) {
         drawTag(painter, tagLine, "SUSPECT", Kit::Color::Error, false);
-    }
-    else {
+    } else {
         drawTag(painter, tagLine, "WITNESS", Kit::Color::Primary, false);
     }
 

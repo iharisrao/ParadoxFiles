@@ -10,6 +10,7 @@ public:
 
     void setText(const QString& text);
     void setSideText(const QString& text);
+    void setCompact(bool value);
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override;
 
@@ -19,4 +20,5 @@ protected:
 private:
     QString mainText;
     QString sideText;
+    bool compact;
 };

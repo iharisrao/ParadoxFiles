@@ -23,7 +23,7 @@ bool ConfirmDialog::ask(QWidget* from, const QString& title, const QString& mess
 
 ConfirmDialog::ConfirmDialog(QWidget* window, const QString& title, const QString& message, const QString& confirmText)
     : QWidget(window),
-    accepted(false)
+      accepted(false)
 {
     window->installEventFilter(this);
 
@@ -115,8 +115,7 @@ bool ConfirmDialog::eventFilter(QObject* watched, QEvent* event)
     if (event->type() == QEvent::Resize) {
         if (watched == parentWidget()) {
             setGeometry(parentWidget()->rect());
-        }
-        else if (watched == holder) {
+        } else if (watched == holder) {
             clip->move(holder->width() - 32, 0);
             clip->raise();
         }

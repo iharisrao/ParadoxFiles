@@ -8,8 +8,8 @@
 
 BottomBar::BottomBar(bool withUndo, QWidget* parent)
     : QWidget(parent),
-    lastAction(nullptr),
-    undoButton(nullptr)
+      lastAction(nullptr),
+      undoButton(nullptr)
 {
     QPushButton* backButton = Kit::roundButton(Kit::Icon::ArrowBack);
     backButton->setToolTip("Back (Esc)");

@@ -180,6 +180,79 @@ QPushButton[kind]:disabled {
     border: 1px solid #3E4A52;
 }
 
+QPushButton[kind="filter"] {
+    background-color: rgba(10, 14, 18, 180);
+    color: #8C969C;
+    border: 1px solid #23313A;
+    padding: 3px 10px;
+}
+
+QPushButton[kind="filter"]:hover {
+    color: #E6E1D3;
+}
+
+QPushButton[kind="filter"]:checked {
+    background-color: rgba(43, 168, 154, 38);
+    color: #2BA89A;
+    border: 1px solid #2BA89A;
+}
+
+QPushButton[kind="tab"] {
+    background-color: rgba(18, 26, 32, 217);
+    color: #E6E1D3;
+    border: 1px solid #23313A;
+    padding: 8px 16px;
+}
+
+QPushButton[kind="tab"]:hover {
+    color: #2BA89A;
+    border: 1px solid #2BA89A;
+}
+
+QPushButton[kind="tab"]:checked {
+    background-color: #2BA89A;
+    color: #0A0E12;
+    border: 1px solid #2BA89A;
+}
+
+QComboBox[field="pick"] {
+    background-color: rgba(10, 14, 18, 230);
+    color: #E6E1D3;
+    border: 1px solid #23313A;
+    border-radius: 2px;
+    padding: 3px 26px 3px 8px;
+}
+
+QComboBox[field="pick"]:hover,
+QComboBox[field="pick"]:focus {
+    border: 1px solid #2BA89A;
+}
+
+QComboBox[field="pick"]:disabled {
+    color: #3E4A52;
+    border: 1px solid #3E4A52;
+}
+
+QComboBox[field="pick"]::drop-down {
+    border: none;
+    width: 24px;
+}
+
+QComboBox[field="pick"]::down-arrow {
+    image: none;
+    width: 0px;
+    height: 0px;
+}
+
+QComboBox[field="pick"] QAbstractItemView {
+    background-color: #121A20;
+    color: #E6E1D3;
+    border: 1px solid #23313A;
+    selection-background-color: #2BA89A;
+    selection-color: #0A0E12;
+    outline: 0px;
+}
+
 QLineEdit[field="search"] {
     background-color: rgba(10, 14, 18, 230);
     color: #E6E1D3;
@@ -242,6 +315,20 @@ QLabel[tag="muted"] {
     color: #8C969C;
     background-color: rgba(10, 14, 18, 150);
     border: 1px solid #3E4A52;
+}
+
+QLabel[tag="chip"] {
+    color: #E6E1D3;
+    background-color: rgba(10, 14, 18, 205);
+    border: 1px solid #23313A;
+    padding: 3px 10px;
+}
+
+QLabel[tag="front"] {
+    color: #E6E1D3;
+    background-color: rgba(0, 55, 50, 120);
+    border: 1px solid #2BA89A;
+    padding: 3px 10px;
 }
 
 QLabel[tag="selected"] {

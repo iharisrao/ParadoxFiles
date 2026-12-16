@@ -30,8 +30,7 @@ namespace
             cache.size = size;
             if (source.isNull()) {
                 cache.pixmap = QPixmap();
-            }
-            else {
+            } else {
                 cache.pixmap = source.scaled(size, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
             }
         }
@@ -41,10 +40,10 @@ namespace
 
 BaseScreen::BaseScreen(CaseManager& caseManager, QWidget* parent)
     : QWidget(parent),
-    manager(caseManager),
-    back(ScreenId::MainMenu),
-    backgroundPath(":/assets/backgrounds/bg_office.jpg"),
-    backgroundOpacity(0.40)
+      manager(caseManager),
+      back(ScreenId::MainMenu),
+      backgroundPath(":/assets/backgrounds/bg_office.jpg"),
+      backgroundOpacity(0.40)
 {
 }
 
@@ -78,8 +77,7 @@ void BaseScreen::performUndo()
         }
         refresh();
         emit notify(text + ".", Notice::Undone);
-    }
-    else {
+    } else {
         emit notify(Kit::qs(result.message), Notice::Failed);
     }
 

@@ -55,7 +55,7 @@ CaseIntroScreen::CaseIntroScreen(CaseManager& caseManager, QWidget* parent)
     beginButton->setMinimumSize(194, 48);
     connect(beginButton, &QPushButton::clicked, this, [this]() {
         emit navigateTo(ScreenId::InvestigationRoom);
-        });
+    });
 
     BottomBar* bottom = new BottomBar(false);
     bottom->addRightWidget(beginButton);

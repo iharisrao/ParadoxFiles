@@ -25,7 +25,6 @@ protected:
 
 private:
     void addScreen(ScreenId id, BaseScreen* screen);
-    BaseScreen* placeholder(const QString& title, ScreenId back);
     BaseScreen* current() const;
     void showNotice(const QString& text, BaseScreen::Notice kind);
     void placeNotice();

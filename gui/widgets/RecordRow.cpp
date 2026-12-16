@@ -5,11 +5,11 @@
 
 RecordRow::RecordRow(const QString& title, const QString& subtitle, QWidget* parent)
     : QAbstractButton(parent),
-    titleText(title),
-    subtitleText(subtitle),
-    tagDanger(false),
-    glyph(0),
-    current(false)
+      titleText(title),
+      subtitleText(subtitle),
+      tagTone(Tone::Teal),
+      glyph(0),
+      current(false)
 {
     setAttribute(Qt::WA_Hover);
     setCursor(Qt::PointingHandCursor);
@@ -19,8 +19,13 @@ RecordRow::RecordRow(const QString& title, const QString& subtitle, QWidget* par
 
 void RecordRow::setTag(const QString& text, bool danger)
 {
+    setTag(text, danger ? Tone::Danger : Tone::Teal);
+}
+
+void RecordRow::setTag(const QString& text, Tone tone)
+{
     tagText = text;
-    tagDanger = danger;
+    tagTone = tone;
     update();
 }
 
@@ -67,8 +72,7 @@ void RecordRow::paintEvent(QPaintEvent*)
         painter.fillRect(width() - 3, 0, 3, height(), teal);
         painter.fillRect(width() - 10, 0, 10, 2, teal);
         painter.fillRect(width() - 10, height() - 2, 10, 2, teal);
-    }
-    else {
+    } else {
         QColor fill = hovered ? Kit::Color::SurfaceElevated : Kit::Color::Background;
         if (!hovered) {
             fill.setAlpha(153);
@@ -84,11 +88,16 @@ void RecordRow::paintEvent(QPaintEvent*)
         QFont tagFont = Kit::font(Kit::Text::LabelSm);
         int tagWidth = QFontMetrics(tagFont).horizontalAdvance(tagText) + 18;
         QRect tagBox(right - tagWidth, (height() - 20) / 2, tagWidth, 20);
-        QColor tone = tagDanger ? Kit::Color::Error : Kit::Color::Primary;
+        QColor tone = Kit::Color::Primary;
+        if (tagTone == Tone::Danger) {
+            tone = Kit::Color::Error;
+        } else if (tagTone == Tone::Muted) {
+            tone = Kit::Color::OnSurfaceVariant;
+        }
         QColor back = Kit::Color::Background;
         back.setAlpha(153);
         painter.fillRect(tagBox, back);
-        QColor border = tone;
+        QColor border = tagTone == Tone::Muted ? Kit::Color::Disabled : tone;
         border.setAlpha(217);
         painter.setPen(border);
         painter.drawRect(tagBox.adjusted(0, 0, -1, -1));
@@ -96,8 +105,7 @@ void RecordRow::paintEvent(QPaintEvent*)
         painter.setFont(tagFont);
         painter.drawText(tagBox, Qt::AlignCenter, tagText);
         right = tagBox.left() - 12;
-    }
-    else if (glyph != 0) {
+    } else if (glyph != 0) {
         QRect iconBox(right - 20, (height() - 20) / 2, 20, 20);
         painter.setFont(Kit::iconFont(18));
         painter.setPen(current ? teal : Kit::Color::OnSurfaceVariant);

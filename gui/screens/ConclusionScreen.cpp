@@ -158,8 +158,7 @@ void ConclusionScreen::refresh()
     submitButton->setEnabled(cardsGrid->count() > 0);
     if (cardsGrid->count() == 0) {
         showNote(true, "This case has no suspects.");
-    }
-    else {
+    } else {
         showNote(false, "Submit? The case will close.");
     }
     BaseScreen::refresh();

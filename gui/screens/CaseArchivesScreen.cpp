@@ -34,7 +34,7 @@ public:
     void placeCards()
     {
         int mainHeight = mainCard->hasHeightForWidth() ? mainCard->heightForWidth(mainCard->width())
-            : mainCard->sizeHint().height();
+                                                       : mainCard->sizeHint().height();
         mainCard->resize(mainCard->width(), mainHeight);
         int groupHeight = mainHeight + 46;
         int top = qMax(0, (height() - groupHeight) / 2);
@@ -64,6 +64,7 @@ protected:
         }
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
+
         QRect card = mainCard->geometry();
         QPointF start(card.right() - 2, card.bottom() + 27);
         QPointF end(card.left() + 4, card.bottom() + 32);
@@ -95,7 +96,7 @@ protected:
 
 namespace
 {
-    const char* LEVELS[LEVEL_COUNT] = { "Easy", "Medium", "Hard" };
+    const char* LEVELS[LEVEL_COUNT] = {"Easy", "Medium", "Hard"};
 
     QWidget* fieldBlock(const QString& caption, QWidget* field)
     {
@@ -111,7 +112,7 @@ namespace
 
 CaseArchivesScreen::CaseArchivesScreen(CaseManager& caseManager, QWidget* parent)
     : BaseScreen(caseManager, parent),
-    adding(true)
+      adding(true)
 {
     setBackTarget(ScreenId::MainMenu);
 
@@ -260,7 +261,7 @@ QWidget* CaseArchivesScreen::buildFormPage()
     connect(cancel, &QPushButton::clicked, this, [this]() {
         closeForm();
         status->showDone("Changes discarded.");
-        });
+    });
     connect(save, &QPushButton::clicked, this, [this]() { saveForm(); });
     connect(idField, &QLineEdit::returnPressed, this, [this]() { saveForm(); });
     connect(titleField, &QLineEdit::returnPressed, this, [this]() { saveForm(); });
@@ -440,8 +441,7 @@ void CaseArchivesScreen::startForm(bool addMode)
         chooseLevel(0);
         idField->setFocus();
         status->showDone("Fill in the new case details.");
-    }
-    else {
+    } else {
         CaseRecord record;
         if (!currentRecord(record)) {
             status->showError("No case selected.");
@@ -480,8 +480,7 @@ void CaseArchivesScreen::saveForm()
     Result result;
     if (adding) {
         result = manager.addCase(record);
-    }
-    else {
+    } else {
         CaseRecord old;
         if (manager.cases().searchCase(editingId, old)) {
             record.status = old.status;
@@ -521,8 +520,8 @@ void CaseArchivesScreen::deleteCurrent()
     }
     QString id = Kit::qs(record.caseId);
     bool sure = ConfirmDialog::ask(this, "Delete case file",
-        "Delete " + id + " and all its people and evidence? This cannot be undone.",
-        "Delete");
+                                   "Delete " + id + " and all its people and evidence? This cannot be undone.",
+                                   "Delete");
     if (!sure) {
         status->showDone("Delete cancelled.");
         return;

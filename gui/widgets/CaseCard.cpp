@@ -8,23 +8,22 @@
 
 CaseCard::CaseCard(bool largeCard, QWidget* parent)
     : QFrame(parent),
-    large(largeCard),
-    tagLabel(nullptr),
-    titleLabel(nullptr),
-    summaryLabel(nullptr),
-    idValue(nullptr),
-    difficultyValue(nullptr),
-    statusValue(nullptr),
-    metaLabel(nullptr),
-    folderBox(nullptr),
-    clip(nullptr)
+      large(largeCard),
+      tagLabel(nullptr),
+      titleLabel(nullptr),
+      summaryLabel(nullptr),
+      idValue(nullptr),
+      difficultyValue(nullptr),
+      statusValue(nullptr),
+      metaLabel(nullptr),
+      folderBox(nullptr),
+      clip(nullptr)
 {
     setAttribute(Qt::WA_StyledBackground);
     setProperty("look", large ? "case-main" : "case-side");
     if (large) {
         buildLarge();
-    }
-    else {
+    } else {
         buildSmall();
     }
 }
@@ -140,8 +139,7 @@ void CaseCard::setEmpty(const QString& text)
         idValue->setText("-");
         difficultyValue->setText("-");
         statusValue->setText("-");
-    }
-    else {
+    } else {
         metaLabel->clear();
     }
 }

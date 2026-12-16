@@ -8,15 +8,16 @@ namespace
 {
     const int POINT_COUNT = 22;
     const double EDGE[POINT_COUNT][2] = {
-        { 0, 6 },{ 3, 2 },{ 12, 5 },{ 24, 1 },{ 38, 4 },{ 52, 1 },{ 68, 5 },{ 82, 2 },{ 94, 5 },{ 100, 2 },
-        { 99, 38 },{ 100, 72 },{ 98, 96 },{ 86, 93 },{ 72, 98 },{ 56, 94 },{ 41, 99 },{ 26, 94 },{ 11, 98 },
-        { 2, 93 },{ 0, 97 },{ 1, 52 }
+        {0, 6}, {3, 2}, {12, 5}, {24, 1}, {38, 4}, {52, 1}, {68, 5}, {82, 2}, {94, 5}, {100, 2},
+        {99, 38}, {100, 72}, {98, 96}, {86, 93}, {72, 98}, {56, 94}, {41, 99}, {26, 94}, {11, 98},
+        {2, 93}, {0, 97}, {1, 52}
     };
 }
 
 BrushBanner::BrushBanner(const QString& text, QWidget* parent)
     : QWidget(parent),
-    mainText(text)
+      mainText(text),
+      compact(false)
 {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 }
@@ -33,14 +34,21 @@ void BrushBanner::setSideText(const QString& text)
     update();
 }
 
+void BrushBanner::setCompact(bool value)
+{
+    compact = value;
+    updateGeometry();
+    update();
+}
+
 QSize BrushBanner::sizeHint() const
 {
-    return QSize(320, 48);
+    return QSize(320, compact ? 32 : 48);
 }
 
 QSize BrushBanner::minimumSizeHint() const
 {
-    return QSize(120, 48);
+    return QSize(120, compact ? 32 : 48);
 }
 
 void BrushBanner::paintEvent(QPaintEvent*)
@@ -53,15 +61,14 @@ void BrushBanner::paintEvent(QPaintEvent*)
         QPointF point(EDGE[i][0] / 100.0 * width(), EDGE[i][1] / 100.0 * height());
         if (i == 0) {
             shape.moveTo(point);
-        }
-        else {
+        } else {
             shape.lineTo(point);
         }
     }
     shape.closeSubpath();
     painter.fillPath(shape, Kit::Color::Primary);
 
-    QRect area = rect().adjusted(24, 0, -24, 0);
+    QRect area = rect().adjusted(compact ? 16 : 24, 0, compact ? -16 : -24, 0);
     painter.setPen(Kit::Color::Background);
 
     int sideWidth = 0;
@@ -72,7 +79,7 @@ void BrushBanner::paintEvent(QPaintEvent*)
         painter.drawText(area, Qt::AlignRight | Qt::AlignVCenter, sideText);
     }
 
-    QFont font = Kit::font(Kit::Text::Banner);
+    QFont font = Kit::font(compact ? Kit::Text::Title : Kit::Text::Banner);
     painter.setFont(font);
     QRect textArea = area.adjusted(0, 0, -sideWidth, 0);
     QString shown = QFontMetrics(font).elidedText(mainText, Qt::ElideRight, textArea.width());
