@@ -1,9 +1,10 @@
 #pragma once
 
-#include <QString>
 #include "widgets/BaseScreen.h"
 
+class DialogueBox;
 class QLabel;
+class SceneStage;
 
 class CharacterIntroScreen : public BaseScreen
 {
@@ -16,17 +17,17 @@ public:
 protected:
     void keyPressEvent(QKeyEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
-    void resizeEvent(QResizeEvent* event) override;
 
 private:
+    void bringIn(int index);
+    void speak();
     void advance();
-    void typeStep();
-    void placeCard();
-    void animateIn();
     void finish();
 
     QLabel* caseTitle;
     QLabel* counter;
+    SceneStage* stage;
+    DialogueBox* dialogue;
     int current;
     int total;
     int ticket;

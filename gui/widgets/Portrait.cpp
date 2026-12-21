@@ -46,17 +46,10 @@ void Portrait::paint(QPainter& painter, const QRect& area, const QString& person
     QPixmap photo = photoFor(personId);
     if (!photo.isNull()) {
         QPixmap cover = photo.scaled(area.size(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+        painter.drawPixmap(area.left() - (cover.width() - area.width()) / 2, area.top(), cover);
         painter.restore();
         return;
     }
-
-    QColor rim = suspect ? Kit::Color::Error : Kit::Color::Primary;
-    QRadialGradient light(QPointF(area.center().x(), area.top() + area.height() * 0.35), area.width() * 0.9);
-    QColor glow = rim;
-    glow.setAlpha(90);
-    light.setColorAt(0.0, glow);
-    light.setColorAt(1.0, QColor(0x0A, 0x0E, 0x12));
-    painter.fillRect(area, light);
 
     double w = area.width();
     double h = area.height();
@@ -73,14 +66,12 @@ void Portrait::paint(QPainter& painter, const QRect& area, const QString& person
     head.addEllipse(QPointF(cx, headY), headR * 0.86, headR);
     QPainterPath figure = body.united(head);
 
-    painter.setRenderHint(QPainter::Antialiasing);
     QColor edge = rim;
     edge.setAlpha(200);
     painter.setPen(QPen(edge, qMax(1.5, w / 90.0)));
     painter.setBrush(QColor(0x05, 0x08, 0x0B));
     painter.drawPath(figure);
 
-    painter.setPen(Qt::NoPen);
     QColor mark = rim;
     mark.setAlpha(170);
     painter.setPen(mark);
