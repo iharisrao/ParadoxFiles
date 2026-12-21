@@ -5,6 +5,7 @@ enum class ScreenId
     MainMenu,
     CaseArchives,
     CaseIntro,
+    CharacterIntro,
     InvestigationRoom,
     People,
     Evidence,

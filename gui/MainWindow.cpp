@@ -2,6 +2,9 @@
 
 #include <QCoreApplication>
 #include <QFrame>
+#include <QGraphicsOpacityEffect>
+#include <QPixmap>
+#include <QPropertyAnimation>
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLabel>
@@ -14,6 +17,7 @@
 #include "screens/CaseArchivesScreen.h"
 #include "screens/CaseFileTreeScreen.h"
 #include "screens/CaseIntroScreen.h"
+#include "screens/CharacterIntroScreen.h"
 #include "screens/ConclusionScreen.h"
 #include "screens/EvidenceScreen.h"
 #include "screens/InterviewsScreen.h"
@@ -21,6 +25,7 @@
 #include "screens/MainMenuScreen.h"
 #include "screens/PeopleScreen.h"
 #include "screens/ResultScreen.h"
+#include "widgets/Sound.h"
 #include "widgets/UiKit.h"
 
 MainWindow::MainWindow(QWidget* parent)
@@ -50,6 +55,7 @@ MainWindow::MainWindow(QWidget* parent)
     addScreen(ScreenId::MainMenu, new MainMenuScreen(manager));
     addScreen(ScreenId::CaseArchives, new CaseArchivesScreen(manager));
     addScreen(ScreenId::CaseIntro, new CaseIntroScreen(manager));
+    addScreen(ScreenId::CharacterIntro, new CharacterIntroScreen(manager));
     addScreen(ScreenId::InvestigationRoom, new InvestigationRoomScreen(manager));
     addScreen(ScreenId::People, new PeopleScreen(manager));
     addScreen(ScreenId::Evidence, new EvidenceScreen(manager));
@@ -86,6 +92,14 @@ MainWindow::MainWindow(QWidget* parent)
         }
     });
 
+    QShortcut* music = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_M), this);
+    connect(music, &QShortcut::activated, this, [this]() {
+        Sound::toggleMute();
+        showNotice(Sound::muted() ? "Sound off. Press Ctrl+M to turn it back on." : "Sound on.", BaseScreen::Notice::Done);
+    });
+    Sound::installClickSounds();
+    Sound::startMusic();
+
     QString folder = QCoreApplication::applicationDirPath() + "/data";
     LoadReport report = manager.loadData(Kit::ss(folder));
     showScreen(ScreenId::MainMenu);
@@ -115,6 +129,24 @@ void MainWindow::showScreen(ScreenId screen)
     BaseScreen* target = screens[static_cast<int>(screen)];
     if (target == nullptr) {
         return;
+    }
+    if (isVisible() && screen != currentId) {
+        QLabel* curtain = new QLabel(this);
+        curtain->setAttribute(Qt::WA_TransparentForMouseEvents);
+        curtain->setPixmap(grab());
+        curtain->setGeometry(rect());
+        QGraphicsOpacityEffect* fade = new QGraphicsOpacityEffect(curtain);
+        curtain->setGraphicsEffect(fade);
+        curtain->show();
+        curtain->raise();
+        QPropertyAnimation* out = new QPropertyAnimation(fade, "opacity", curtain);
+        out->setDuration(380);
+        out->setStartValue(1.0);
+        out->setEndValue(0.0);
+        out->setEasingCurve(QEasingCurve::InOutQuad);
+        connect(out, &QPropertyAnimation::finished, curtain, &QObject::deleteLater);
+        out->start();
+        Sound::play(screen == ScreenId::Result ? Sound::Effect::Sting : Sound::Effect::Whoosh);
     }
     currentId = screen;
     for (int i = 0; i < SCREEN_COUNT; ++i) {

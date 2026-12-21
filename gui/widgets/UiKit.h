@@ -30,17 +30,17 @@ namespace Kit
 
     namespace Color
     {
-        inline const QColor Background(0x0A, 0x0E, 0x12);
-        inline const QColor Surface(0x12, 0x1A, 0x20);
-        inline const QColor SurfaceElevated(0x18, 0x22, 0x2A);
-        inline const QColor Outline(0x23, 0x31, 0x3A);
-        inline const QColor Primary(0x2B, 0xA8, 0x9A);
-        inline const QColor PrimaryHover(0x85, 0xF6, 0xE6);
-        inline const QColor PrimaryContainer(0x00, 0x37, 0x32);
-        inline const QColor OnSurface(0xE6, 0xE1, 0xD3);
-        inline const QColor OnSurfaceVariant(0x8C, 0x96, 0x9C);
-        inline const QColor Error(0xD9, 0x54, 0x4F);
-        inline const QColor Disabled(0x3E, 0x4A, 0x52);
+        inline const QColor Background(0x0E, 0x0B, 0x09);
+        inline const QColor Surface(0x1A, 0x14, 0x10);
+        inline const QColor SurfaceElevated(0x24, 0x1C, 0x16);
+        inline const QColor Outline(0x4A, 0x3A, 0x2C);
+        inline const QColor Primary(0xD9, 0xA4, 0x41);
+        inline const QColor PrimaryHover(0xF5, 0xCE, 0x7A);
+        inline const QColor PrimaryContainer(0x3D, 0x2A, 0x0C);
+        inline const QColor OnSurface(0xF0, 0xE6, 0xD2);
+        inline const QColor OnSurfaceVariant(0xA8, 0x98, 0x82);
+        inline const QColor Error(0xD2, 0x45, 0x36);
+        inline const QColor Disabled(0x4E, 0x42, 0x38);
     }
 
     namespace Icon

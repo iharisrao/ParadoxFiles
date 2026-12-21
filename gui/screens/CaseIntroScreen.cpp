@@ -54,7 +54,7 @@ CaseIntroScreen::CaseIntroScreen(CaseManager& caseManager, QWidget* parent)
     beginButton = Kit::button("BEGIN INVESTIGATION", "primary", Kit::Text::LabelLg);
     beginButton->setMinimumSize(194, 48);
     connect(beginButton, &QPushButton::clicked, this, [this]() {
-        emit navigateTo(ScreenId::InvestigationRoom);
+        emit navigateTo(ScreenId::CharacterIntro);
     });
 
     BottomBar* bottom = new BottomBar(false);

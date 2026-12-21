@@ -121,7 +121,7 @@ MainMenuScreen::MainMenuScreen(CaseManager& caseManager, QWidget* parent)
     block->addSpacing(16);
     block->addLayout(menu);
 
-    QLabel* prompt = Kit::label("WINDOWS DESKTOP · ENTER TO SELECT", Kit::Text::LabelSm, "muted");
+    QLabel* prompt = Kit::label("ENTER TO SELECT · CTRL+M SOUND ON/OFF", Kit::Text::LabelSm, "muted");
     QFont promptFont = prompt->font();
     promptFont.setLetterSpacing(QFont::AbsoluteSpacing, 1.6);
     prompt->setFont(promptFont);

@@ -1,10 +1,13 @@
 #pragma once
 
+#include <QPixmap>
 #include <QPointF>
 #include <QString>
 #include <QWidget>
 #include <functional>
 #include "core/CaseManager.h"
+
+class QPainter;
 
 const int MAX_PINS = 60;
 
@@ -37,6 +40,9 @@ private:
     bool linked(int a, int b) const;
     bool chainEdge(int a, int b) const;
     QRectF pinRect(int index) const;
+    void buildCork();
+    void drawString(QPainter& painter, int a, int b, bool hot) const;
+    void drawPin(QPainter& painter, int index);
 
     const CaseManager& manager;
     QString ids[MAX_PINS];
@@ -51,4 +57,6 @@ private:
     int chainLength;
     QString selectedId;
     QString mostId;
+    QPixmap cork;
+    bool suspectPin[MAX_PINS];
 };

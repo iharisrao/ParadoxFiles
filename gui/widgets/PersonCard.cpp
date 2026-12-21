@@ -97,7 +97,7 @@ void PersonCard::paintEvent(QPaintEvent*)
     int avatarTop = CLIP_ROOM + (big ? 24 : 16);
     QRect avatar((width() - avatarSize) / 2, avatarTop, avatarSize, avatarSize);
     painter.setPen(QPen(Kit::Color::Outline, 1));
-    painter.setBrush(QColor(0x1B, 0x26, 0x2E));
+    painter.setBrush(QColor(0x2A, 0x20, 0x19));
     painter.drawRect(QRectF(avatar).adjusted(0.5, 0.5, -0.5, -0.5));
 
     QColor iconColor = Kit::Color::OnSurfaceVariant;
