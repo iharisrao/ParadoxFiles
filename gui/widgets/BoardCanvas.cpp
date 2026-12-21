@@ -1,10 +1,13 @@
 #include "widgets/BoardCanvas.h"
 
 #include <QMouseEvent>
+#include <QImage>
 #include <QPainter>
+#include <QPainterPath>
 #include <QRadialGradient>
 #include <cmath>
 #include <string>
+#include "widgets/Portrait.h"
 #include "widgets/UiKit.h"
 
 namespace
@@ -43,6 +46,7 @@ BoardCanvas::BoardCanvas(const CaseManager& caseManager, QWidget* parent)
     setCursor(Qt::PointingHandCursor);
     for (int i = 0; i < MAX_PINS; ++i) {
         isPerson[i] = false;
+        suspectPin[i] = false;
         degrees[i] = 0;
         visit[i] = 0;
         chain[i] = -1;
@@ -66,6 +70,8 @@ void BoardCanvas::rebuild()
         labels[i] = Kit::qs(info.label);
         isPerson[i] = info.type == "Person";
         degrees[i] = info.degree;
+        Person person;
+        suspectPin[i] = isPerson[i] && manager.people().searchPerson(caseId, info.id, person) && person.type == "Suspect";
     }
     if (indexOf(selectedId) < 0) {
         selectedId = count > 0 ? ids[0] : QString();
@@ -350,6 +356,7 @@ void BoardCanvas::placePins()
 void BoardCanvas::resizeEvent(QResizeEvent* event)
 {
     QWidget::resizeEvent(event);
+    buildCork();
     computeLayout();
     placePins();
 }
@@ -455,135 +462,195 @@ void BoardCanvas::mousePressEvent(QMouseEvent* event)
     QWidget::mousePressEvent(event);
 }
 
+void BoardCanvas::buildCork()
+{
+    int w = qMax(1, width());
+    int h = qMax(1, height());
+    QImage image(w, h, QImage::Format_RGB32);
+    unsigned int seed = 20261222u;
+    for (int y = 0; y < h; ++y) {
+        QRgb* line = reinterpret_cast<QRgb*>(image.scanLine(y));
+        for (int x = 0; x < w; ++x) {
+            seed = seed * 1664525u + 1013904223u;
+            int noise = static_cast<int>((seed >> 24) & 0xFF);
+            int shade = (noise - 128) / 7;
+            if (noise > 246) {
+                shade -= 38;
+            } else if (noise < 8) {
+                shade += 22;
+            }
+            line[x] = qRgb(qBound(0, 150 + shade, 255), qBound(0, 104 + shade, 255), qBound(0, 62 + shade, 255));
+        }
+    }
+    cork = QPixmap::fromImage(image);
+    QPainter painter(&cork);
+    painter.setRenderHint(QPainter::Antialiasing);
+    QRadialGradient shade(QPointF(w * 0.5, h * 0.45), qMax(w, h) * 0.75);
+    shade.setColorAt(0.0, QColor(255, 220, 160, 30));
+    shade.setColorAt(0.6, QColor(0, 0, 0, 40));
+    shade.setColorAt(1.0, QColor(0, 0, 0, 170));
+    painter.fillRect(cork.rect(), shade);
+    QColor wood(0x3B, 0x24, 0x14);
+    painter.setPen(QPen(wood, 12));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawRect(QRectF(6, 6, w - 12, h - 12));
+    painter.setPen(QPen(QColor(0, 0, 0, 120), 2));
+    painter.drawRect(QRectF(13, 13, w - 26, h - 26));
+}
+
+void BoardCanvas::drawString(QPainter& painter, int a, int b, bool hot) const
+{
+    QPointF from(centres[a].x(), centres[a].y() - PIN_HEIGHT / 2.0 + 4.0);
+    QPointF to(centres[b].x(), centres[b].y() - PIN_HEIGHT / 2.0 + 4.0);
+    double span = std::hypot(to.x() - from.x(), to.y() - from.y());
+    QPointF control((from.x() + to.x()) / 2.0, (from.y() + to.y()) / 2.0 + 14.0 + span * 0.12);
+    QPainterPath thread(from);
+    thread.quadTo(control, to);
+    painter.setBrush(Qt::NoBrush);
+    painter.setPen(QPen(QColor(0, 0, 0, 90), hot ? 4.0 : 3.0, Qt::SolidLine, Qt::RoundCap));
+    painter.drawPath(thread.translated(2, 3));
+    QColor colour = hot ? QColor(0xF2, 0xC1, 0x4E) : QColor(0xC8, 0x1E, 0x1E);
+    painter.setPen(QPen(colour, hot ? 3.0 : 2.0, Qt::SolidLine, Qt::RoundCap));
+    painter.drawPath(thread);
+}
+
+void BoardCanvas::drawPin(QPainter& painter, int index)
+{
+    QRectF box(-PIN_WIDTH / 2.0, -PIN_HEIGHT / 2.0, PIN_WIDTH, PIN_HEIGHT);
+    bool chosen = ids[index] == selectedId;
+    bool most = ids[index] == mostId;
+    double tilt = static_cast<double>((index * 37) % 9 - 4) * 0.9;
+
+    painter.save();
+    painter.translate(centres[index]);
+    painter.rotate(tilt);
+
+    if (chosen || most) {
+        QColor glow = chosen ? QColor(0xF2, 0xC1, 0x4E) : Kit::Color::Primary;
+        for (int ring = 5; ring >= 1; --ring) {
+            glow.setAlpha(26);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(glow);
+            painter.drawRect(box.adjusted(-ring * 2, -ring * 2, ring * 2, ring * 2));
+        }
+    }
+    painter.fillRect(box.translated(3, 4), QColor(0, 0, 0, 110));
+    QColor paper = isPerson[index] ? QColor(0xF1, 0xEC, 0xE0) : QColor(0xE6, 0xD3, 0xA6);
+    painter.fillRect(box, paper);
+    painter.setPen(QPen(QColor(0, 0, 0, 50), 1));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawRect(box.adjusted(0.5, 0.5, -0.5, -0.5));
+
+    QRect photo(static_cast<int>(box.left()) + 5, static_cast<int>(box.top()) + 5, 38, 38);
+    if (isPerson[index]) {
+        Portrait::paint(painter, photo, Kit::qs(manager.openCaseId()) + "_" + ids[index], suspectPin[index]);
+    } else {
+        painter.fillRect(photo, QColor(0x2B, 0x22, 0x18));
+        painter.setFont(Kit::iconFont(22, true));
+        painter.setPen(QColor(0xE6, 0xD3, 0xA6));
+        painter.drawText(photo, Qt::AlignCenter, QString(QChar(Kit::Icon::Description)));
+    }
+
+    QFont ink = Kit::font(Kit::Text::LabelSm);
+    ink.setItalic(false);
+    painter.setFont(ink);
+    painter.setPen(QColor(0x22, 0x1C, 0x15));
+    QRectF textBox(box.left() + 48, box.top() + 3, box.width() - 54, box.height() - 6);
+    painter.drawText(textBox, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextWordWrap, labels[index]);
+
+    QPointF head(0.0, box.top() + 3.0);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(QColor(0, 0, 0, 120));
+    painter.drawEllipse(head + QPointF(2.0, 3.0), 6.0, 6.0);
+    QRadialGradient knob(head - QPointF(2.0, 2.0), 7.0);
+    knob.setColorAt(0.0, QColor(0xFF, 0x8A, 0x80));
+    knob.setColorAt(1.0, QColor(0xA0, 0x10, 0x10));
+    painter.setBrush(knob);
+    painter.drawEllipse(head, 6.0, 6.0);
+
+    QFont badgeFont = Kit::font(Kit::Text::LabelSm);
+    badgeFont.setItalic(false);
+    painter.setFont(badgeFont);
+    QRectF degreeBadge(box.right() - 11, box.top() - 9, 20, 20);
+    painter.setBrush(QColor(0x22, 0x1C, 0x15));
+    painter.setPen(QPen(QColor(0xF1, 0xEC, 0xE0), 1));
+    painter.drawEllipse(degreeBadge);
+    painter.setPen(QColor(0xF1, 0xEC, 0xE0));
+    painter.drawText(degreeBadge, Qt::AlignCenter, QString::number(degrees[index]));
+
+    if (visit[index] > 0) {
+        QRectF visitBadge(box.left() - 9, box.top() - 9, 20, 20);
+        painter.setBrush(Kit::Color::Primary);
+        painter.setPen(Qt::NoPen);
+        painter.drawEllipse(visitBadge);
+        painter.setPen(Kit::Color::Background);
+        painter.drawText(visitBadge, Qt::AlignCenter, QString::number(visit[index]));
+    }
+
+    if (most) {
+        QRectF stamp(box.left() + 8, box.bottom() + 3, box.width() - 16, 16);
+        painter.fillRect(stamp, QColor(0xB3, 0x1B, 0x1B));
+        painter.setPen(QColor(0xF1, 0xEC, 0xE0));
+        painter.drawText(stamp, Qt::AlignCenter, "MOST CONNECTED");
+    }
+    painter.restore();
+}
+
 void BoardCanvas::paintEvent(QPaintEvent*)
 {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
-
-    QRadialGradient beam(QPointF(width() * 0.42, height() * 0.38), qMax(width(), height()) * 0.68);
-    QColor centre = Kit::Color::Primary;
-    centre.setAlpha(23);
-    QColor edgeColour = Kit::Color::Surface;
-    edgeColour.setAlpha(225);
-    beam.setColorAt(0.0, centre);
-    beam.setColorAt(1.0, edgeColour);
-    painter.fillRect(rect(), beam);
-    painter.setPen(QPen(QColor(230, 225, 211, 4), 1));
-    for (int d = -height(); d < width(); d += 6) {
-        painter.drawLine(d, height(), d + height(), 0);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform);
+    if (cork.size() != size()) {
+        buildCork();
     }
+    painter.drawPixmap(0, 0, cork);
 
     if (count == 0) {
-        painter.setFont(Kit::font(Kit::Text::BodySm));
-        painter.setPen(Kit::Color::OnSurfaceVariant);
-        painter.drawText(rect(), Qt::AlignCenter, manager.hasOpenCase() ? "The board is empty." : "Open a case first.");
+        QRectF note(width() / 2.0 - 140, height() / 2.0 - 40, 280, 80);
+        painter.fillRect(note.translated(3, 4), QColor(0, 0, 0, 110));
+        painter.fillRect(note, QColor(0xF1, 0xEC, 0xE0));
+        painter.setFont(Kit::font(Kit::Text::BodyMd));
+        painter.setPen(QColor(0x22, 0x1C, 0x15));
+        painter.drawText(note, Qt::AlignCenter, manager.hasOpenCase() ? "The board is empty." : "Open a case first.");
         return;
     }
 
-    QFont tagFont = Kit::font(Kit::Text::LabelSm);
-    tagFont.setItalic(false);
-    tagFont.setPixelSize(9);
-    tagFont.setWeight(QFont::Bold);
     for (int i = 0; i < count; ++i) {
         for (int j = i + 1; j < count; ++j) {
-            if (!linked(i, j)) {
-                continue;
+            if (linked(i, j) && !chainEdge(i, j)) {
+                drawString(painter, i, j, false);
             }
-            bool hot = chainEdge(i, j);
-            QColor colour = hot ? Kit::Color::Primary : Kit::Color::Error;
-            painter.setPen(QPen(colour, hot ? 2.5 : 1.5));
-            painter.drawLine(centres[i], centres[j]);
-            QPointF gap = centres[i] - centres[j];
-            if (std::fabs(gap.x()) < PIN_WIDTH + 44.0 && std::fabs(gap.y()) < PIN_HEIGHT + 30.0) {
-                continue;
-            }
-            QPointF middle = (centres[i] + centres[j]) / 2.0;
-            QRectF tag(middle.x() - 20, middle.y() - 7, 40, 14);
-            painter.setBrush(Kit::Color::Background);
-            painter.setPen(QPen(colour, 1));
-            painter.drawRect(tag);
-            painter.setFont(tagFont);
-            painter.setPen(colour);
-            painter.drawText(tag, Qt::AlignCenter, "THEORY");
         }
     }
-
-    QFont labelFont = Kit::font(Kit::Text::LabelSm);
-    QFont badgeFont = Kit::font(Kit::Text::LabelSm);
-    badgeFont.setItalic(false);
     for (int i = 0; i < count; ++i) {
-        QRectF box = pinRect(i);
-        bool chosen = ids[i] == selectedId;
-        bool most = ids[i] == mostId;
-        if (chosen || most) {
-            QColor glow = Kit::Color::Primary;
-            for (int ring = 6; ring >= 1; --ring) {
-                glow.setAlpha(10);
-                painter.setPen(Qt::NoPen);
-                painter.setBrush(glow);
-                painter.drawRoundedRect(box.adjusted(-ring * 2, -ring * 2, ring * 2, ring * 2), 4, 4);
+        for (int j = i + 1; j < count; ++j) {
+            if (linked(i, j) && chainEdge(i, j)) {
+                drawString(painter, i, j, true);
             }
         }
-        QColor fill = chosen || most ? Kit::Color::Surface : Kit::Color::Background;
-        fill.setAlpha(242);
-        painter.setBrush(fill);
-        painter.setPen(QPen(chosen || most ? Kit::Color::Primary : Kit::Color::Outline, 1));
-        painter.drawRect(box.adjusted(0.5, 0.5, -0.5, -0.5));
-
-        QRectF iconBox(box.left() + 8, box.top() + 12, 24, 24);
-        painter.setBrush(Kit::Color::SurfaceElevated);
-        painter.setPen(QPen(Kit::Color::Outline, 1));
-        painter.drawRect(iconBox);
-        painter.setFont(Kit::iconFont(15));
-        painter.setPen(isPerson[i] ? Kit::Color::Primary : Kit::Color::OnSurfaceVariant);
-        painter.drawText(iconBox, Qt::AlignCenter, QString(QChar(isPerson[i] ? Kit::Icon::Person : Kit::Icon::Description)));
-
-        painter.setFont(labelFont);
-        painter.setPen(Kit::Color::OnSurface);
-        QRectF textBox(box.left() + 38, box.top() + 4, box.width() - 44, box.height() - 8);
-        painter.drawText(textBox, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextWordWrap, labels[i]);
-
-        QRectF degreeBadge(box.right() - 10, box.top() - 10, 20, 20);
-        painter.setBrush(chosen ? Kit::Color::Primary : Kit::Color::Surface);
-        painter.setPen(QPen(chosen ? Kit::Color::Primary : Kit::Color::Outline, 1));
-        painter.drawEllipse(degreeBadge);
-        painter.setFont(badgeFont);
-        painter.setPen(chosen ? Kit::Color::Background : Kit::Color::OnSurface);
-        painter.drawText(degreeBadge, Qt::AlignCenter, QString::number(degrees[i]));
-
-        if (visit[i] > 0) {
-            QRectF visitBadge(box.left() - 10, box.top() - 10, 20, 20);
-            painter.setBrush(Kit::Color::Primary);
-            painter.setPen(Qt::NoPen);
-            painter.drawEllipse(visitBadge);
-            painter.setPen(Kit::Color::Background);
-            painter.drawText(visitBadge, Qt::AlignCenter, QString::number(visit[i]));
-        }
-
-        if (most) {
-            QRectF banner(box.left() + 6, box.bottom() + 3, box.width() - 12, 16);
-            painter.fillRect(banner, Kit::Color::Primary);
-            painter.setFont(badgeFont);
-            painter.setPen(Kit::Color::Background);
-            painter.drawText(banner, Qt::AlignCenter, "MOST CONNECTED");
-        }
+    }
+    for (int i = 0; i < count; ++i) {
+        drawPin(painter, i);
     }
 
-    QRectF legend(12, height() - 34, 220, 24);
-    QColor legendFill = Kit::Color::Background;
-    legendFill.setAlpha(242);
-    painter.setBrush(legendFill);
-    painter.setPen(QPen(Kit::Color::Outline, 1));
-    painter.drawRect(legend);
+    QRectF legend(22, height() - 44, 300, 26);
+    painter.fillRect(legend.translated(2, 3), QColor(0, 0, 0, 100));
+    painter.fillRect(legend, QColor(0xF1, 0xEC, 0xE0));
+    QFont labelFont = Kit::font(Kit::Text::LabelSm);
+    labelFont.setItalic(false);
+    painter.setFont(labelFont);
+    painter.setPen(QPen(QColor(0xC8, 0x1E, 0x1E), 2));
+    painter.drawLine(QPointF(legend.left() + 10, legend.center().y()), QPointF(legend.left() + 30, legend.center().y()));
+    painter.setPen(QColor(0x22, 0x1C, 0x15));
+    painter.drawText(QRectF(legend.left() + 36, legend.top(), 60, legend.height()), Qt::AlignLeft | Qt::AlignVCenter, "edge");
+    painter.setPen(QPen(QColor(0xF2, 0xC1, 0x4E), 3));
+    painter.drawLine(QPointF(legend.left() + 82, legend.center().y()), QPointF(legend.left() + 102, legend.center().y()));
+    painter.setPen(QColor(0x22, 0x1C, 0x15));
+    painter.drawText(QRectF(legend.left() + 108, legend.top(), 60, legend.height()), Qt::AlignLeft | Qt::AlignVCenter, "chain");
     painter.setBrush(Kit::Color::Primary);
     painter.setPen(Qt::NoPen);
-    painter.drawEllipse(QRectF(legend.left() + 10, legend.top() + 5, 14, 14));
-    painter.setFont(labelFont);
-    painter.setPen(Kit::Color::OnSurface);
-    painter.drawText(QRectF(legend.left() + 30, legend.top(), 110, legend.height()), Qt::AlignLeft | Qt::AlignVCenter, "visit order (BFS/DFS)");
-    painter.setBrush(Kit::Color::Surface);
-    painter.setPen(QPen(Kit::Color::Outline, 1));
-    painter.drawEllipse(QRectF(legend.left() + 146, legend.top() + 5, 14, 14));
-    painter.setPen(Kit::Color::OnSurface);
-    painter.drawText(QRectF(legend.left() + 166, legend.top(), 50, legend.height()), Qt::AlignLeft | Qt::AlignVCenter, "degree");
+    painter.drawEllipse(QRectF(legend.left() + 156, legend.top() + 6, 14, 14));
+    painter.setPen(QColor(0x22, 0x1C, 0x15));
+    painter.drawText(QRectF(legend.left() + 176, legend.top(), 120, legend.height()), Qt::AlignLeft | Qt::AlignVCenter, "visit order  (#) degree");
 }

@@ -1,6 +1,7 @@
 #include "widgets/PersonCard.h"
 
 #include <QPainter>
+#include "widgets/Portrait.h"
 #include "widgets/UiKit.h"
 
 namespace
@@ -11,6 +12,7 @@ namespace
 PersonCard::PersonCard(const Person& person, Look cardLook, QWidget* parent)
     : QAbstractButton(parent),
       id(person.personId),
+      portraitKey(Kit::qs(person.caseId + "_" + person.personId)),
       name(Kit::qs(person.name)),
       role(Kit::qs(person.role).toUpper()),
       suspect(person.type == "Suspect"),
@@ -97,16 +99,10 @@ void PersonCard::paintEvent(QPaintEvent*)
     int avatarTop = CLIP_ROOM + (big ? 24 : 16);
     QRect avatar((width() - avatarSize) / 2, avatarTop, avatarSize, avatarSize);
     painter.setPen(QPen(Kit::Color::Outline, 1));
-    painter.setBrush(QColor(0x1B, 0x26, 0x2E));
+    painter.setBrush(QColor(0x2A, 0x20, 0x19));
     painter.drawRect(QRectF(avatar).adjusted(0.5, 0.5, -0.5, -0.5));
 
-    QColor iconColor = Kit::Color::OnSurfaceVariant;
-    if (chosen || (!big && !suspect)) {
-        iconColor = Kit::Color::Primary;
-    }
-    painter.setFont(Kit::iconFont(big ? 90 : 46, true));
-    painter.setPen(iconColor);
-    painter.drawText(avatar, Qt::AlignCenter, QString(QChar(Kit::Icon::Person)));
+    Portrait::paint(painter, avatar.adjusted(1, 1, -1, -1), portraitKey, suspect);
 
     int y = avatar.bottom() + (big ? 22 : 12);
     QFont nameFont = Kit::font(big ? Kit::Text::LabelLg : Kit::Text::LabelMd);

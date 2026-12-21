@@ -13,6 +13,7 @@
 #include "widgets/Panel.h"
 #include "widgets/PickBox.h"
 #include "widgets/StatusLine.h"
+#include "widgets/Sound.h"
 #include "widgets/UiKit.h"
 
 namespace
@@ -359,6 +360,9 @@ void BoardScreen::connectItems(bool add)
         setConnectResult(false, Kit::qs(result.message));
         boardStatus->showError(Kit::qs(result.message));
         return;
+    }
+    if (add) {
+        Sound::play(Sound::Effect::Pin);
     }
     QString keep = canvas->selected();
     canvas->setMostConnected(QString());

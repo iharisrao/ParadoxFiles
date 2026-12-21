@@ -26,6 +26,7 @@ private:
     void drawTag(QPainter& painter, const QRect& line, const QString& text, const QColor& tone, bool filled);
 
     std::string id;
+    QString portraitKey;
     QString name;
     QString role;
     bool suspect;

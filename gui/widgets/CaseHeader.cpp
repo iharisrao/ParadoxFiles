@@ -1,6 +1,6 @@
 #include "widgets/CaseHeader.h"
 
-#include <QAbstractButton>
+#include <QPushButton>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPainter>
@@ -69,38 +69,23 @@ protected:
     }
 };
 
-class HeaderTab : public QAbstractButton
+class StepDots : public QWidget
 {
 public:
-    HeaderTab(char16_t code, const QString& caption, QWidget* parent = nullptr)
-        : QAbstractButton(parent),
-          glyph(code),
-          captionText(caption),
-          count(-1),
-          active(false)
+    explicit StepDots(QWidget* parent = nullptr)
+        : QWidget(parent),
+          done(0),
+          total(5)
     {
-        setAttribute(Qt::WA_Hover);
-        setCursor(Qt::PointingHandCursor);
-        setFocusPolicy(Qt::NoFocus);
+        setFixedSize(5 * 22, 14);
     }
 
-    void setCount(int value)
+    void setProgress(int finished, int count)
     {
-        count = value;
+        done = finished;
+        total = count;
+        setFixedSize(count * 22, 14);
         update();
-    }
-
-    void setActive(bool value)
-    {
-        active = value;
-        setCursor(value ? Qt::ArrowCursor : Qt::PointingHandCursor);
-        update();
-    }
-
-    QSize sizeHint() const override
-    {
-        int captionWidth = QFontMetrics(Kit::font(Kit::Text::LabelSm)).horizontalAdvance(captionText);
-        return QSize(qMax(56, captionWidth + 4), 70);
     }
 
 protected:
@@ -108,56 +93,25 @@ protected:
     {
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
-        bool hovered = underMouse() && !active;
-
-        QRectF circle(width() / 2.0 - 22, 5, 44, 44);
-        QColor fill = Kit::Color::Surface;
-        fill.setAlpha(217);
-        QColor border = hovered ? Kit::Color::Primary : Kit::Color::Outline;
-        QColor iconColor = hovered ? Kit::Color::Primary : Kit::Color::OnSurface;
-        if (active) {
-            fill = Kit::Color::Primary;
-            border = Kit::Color::Primary;
-            iconColor = Kit::Color::Background;
+        for (int i = 0; i < total; ++i) {
+            QRectF dot(i * 22 + 4, 2, 10, 10);
+            if (i < done) {
+                painter.setPen(Qt::NoPen);
+                painter.setBrush(Kit::Color::Primary);
+            } else if (i == done) {
+                painter.setPen(QPen(Kit::Color::Primary, 2));
+                painter.setBrush(Qt::NoBrush);
+            } else {
+                painter.setPen(QPen(Kit::Color::Outline, 1.5));
+                painter.setBrush(Qt::NoBrush);
+            }
+            painter.drawEllipse(dot);
         }
-        painter.setPen(QPen(border, 1));
-        painter.setBrush(fill);
-        painter.drawEllipse(circle.adjusted(0.5, 0.5, -0.5, -0.5));
-
-        painter.setFont(Kit::iconFont(20));
-        painter.setPen(iconColor);
-        painter.drawText(circle, Qt::AlignCenter, QString(QChar(glyph)));
-
-        if (count >= 0) {
-            QFont badgeFont = Kit::font(Kit::Text::LabelSm);
-            badgeFont.setItalic(false);
-            QString number = QString::number(count);
-            qreal badgeWidth = qMax(20, QFontMetrics(badgeFont).horizontalAdvance(number) + 10);
-            QRectF badge(circle.right() + 4 - badgeWidth, circle.top() - 4, badgeWidth, 20);
-            painter.setPen(QPen(Kit::Color::Background, 1));
-            painter.setBrush(Kit::Color::Primary);
-            painter.drawRoundedRect(badge.adjusted(0.5, 0.5, -0.5, -0.5), 9.5, 9.5);
-            painter.setFont(badgeFont);
-            painter.setPen(Kit::Color::Background);
-            painter.drawText(badge, Qt::AlignCenter, number);
-        }
-
-        painter.setFont(Kit::font(Kit::Text::LabelSm));
-        QColor captionColor = Kit::Color::OnSurfaceVariant;
-        if (active) {
-            captionColor = Kit::Color::Primary;
-        } else if (hovered) {
-            captionColor = Kit::Color::OnSurface;
-        }
-        painter.setPen(captionColor);
-        painter.drawText(QRect(0, 52, width(), 18), Qt::AlignHCenter | Qt::AlignVCenter, captionText);
     }
 
 private:
-    char16_t glyph;
-    QString captionText;
-    int count;
-    bool active;
+    int done;
+    int total;
 };
 
 class CaseGauge : public QWidget
@@ -208,17 +162,19 @@ private:
 
 namespace
 {
-    const ScreenId TAB_SCREENS[HEADER_TAB_COUNT] = {
-        ScreenId::InvestigationRoom, ScreenId::People, ScreenId::Evidence,
-        ScreenId::Interviews, ScreenId::CaseFileTree, ScreenId::Board
+    const int STEP_COUNT = 5;
+    const ScreenId STEP_SCREENS[STEP_COUNT] = {
+        ScreenId::Evidence, ScreenId::People, ScreenId::Interviews, ScreenId::Board, ScreenId::Conclusion
     };
-    const char16_t TAB_ICONS[HEADER_TAB_COUNT] = {
-        Kit::Icon::MeetingRoom, Kit::Icon::Group, Kit::Icon::FolderOpen,
-        Kit::Icon::VoiceOver, Kit::Icon::AccountTree, Kit::Icon::Hub
+    const char* const STEP_TEXT[STEP_COUNT] = {
+        "Open the evidence box and study every clue.",
+        "Read the people files. Who had a reason?",
+        "Call the witnesses into the interrogation room.",
+        "Pin the clues on the corkboard and follow the red string.",
+        "You have enough. Name the culprit."
     };
-    const char* TAB_CAPTIONS[HEADER_TAB_COUNT] = {
-        "INVESTIGATION ROOM", "PEOPLE", "EVIDENCE", "INTERVIEWS", "CASE FILE TREE", "INVESTIGATION BOARD"
-    };
+    bool visited[SCREEN_COUNT] = {};
+    std::string visitedCase;
 }
 
 CaseHeader::CaseHeader(CaseManager& caseManager, ScreenId active, QWidget* parent)
@@ -241,21 +197,39 @@ CaseHeader::CaseHeader(CaseManager& caseManager, ScreenId active, QWidget* paren
     names->addStretch();
     left->addLayout(names, 1);
 
+    activeScreen = active;
+    goTarget = ScreenId::Evidence;
     QHBoxLayout* centre = new QHBoxLayout;
-    centre->setSpacing(16);
-    centre->addStretch();
-    for (int i = 0; i < HEADER_TAB_COUNT; ++i) {
-        tabs[i] = new HeaderTab(TAB_ICONS[i], TAB_CAPTIONS[i]);
-        tabs[i]->setActive(TAB_SCREENS[i] == active);
-        ScreenId target = TAB_SCREENS[i];
-        connect(tabs[i], &QAbstractButton::clicked, this, [this, target, active]() {
-            if (target != active) {
-                emit tabClicked(target);
-            }
-        });
-        centre->addWidget(tabs[i]);
-    }
-    centre->addStretch();
+    centre->setSpacing(14);
+    QVBoxLayout* objective = new QVBoxLayout;
+    objective->setSpacing(4);
+    QHBoxLayout* stepRow = new QHBoxLayout;
+    stepRow->setSpacing(12);
+    stepLabel = Kit::label(QString(), Kit::Text::LabelMd, "teal");
+    dots = new StepDots;
+    stepRow->addWidget(stepLabel);
+    stepRow->addWidget(dots, 0, Qt::AlignVCenter);
+    stepRow->addStretch();
+    objectiveText = Kit::label(QString(), Kit::Text::Heading);
+    objective->addStretch();
+    objective->addLayout(stepRow);
+    objective->addWidget(objectiveText);
+    objective->addStretch();
+    goButton = Kit::button("GO  ▶", "primary", Kit::Text::LabelLg);
+    goButton->setMinimumSize(150, 44);
+    connect(goButton, &QPushButton::clicked, this, [this]() {
+        if (goTarget != activeScreen) {
+            emit tabClicked(goTarget);
+        }
+    });
+    deskButton = Kit::button("◀  DESK", "secondary");
+    deskButton->setMinimumHeight(44);
+    deskButton->setVisible(active != ScreenId::InvestigationRoom);
+    connect(deskButton, &QPushButton::clicked, this, [this]() { emit tabClicked(ScreenId::InvestigationRoom); });
+    centre->addWidget(deskButton, 0, Qt::AlignVCenter);
+    centre->addSpacing(10);
+    centre->addLayout(objective, 1);
+    centre->addWidget(goButton, 0, Qt::AlignVCenter);
 
     QHBoxLayout* right = new QHBoxLayout;
     right->setSpacing(16);
@@ -302,9 +276,46 @@ void CaseHeader::refresh()
 
     int people = manager.people().count(caseId);
     int evidence = manager.evidence().count(caseId);
-    tabs[1]->setCount(people);
-    tabs[2]->setCount(evidence);
-    tabs[3]->setCount(manager.interviewQueue().size());
+    if (visitedCase != caseId) {
+        visitedCase = caseId;
+        for (int i = 0; i < SCREEN_COUNT; ++i) {
+            visited[i] = false;
+        }
+    }
+    visited[static_cast<int>(activeScreen)] = true;
+    int witnesses = 0;
+    int interviewed = 0;
+    for (int i = 0; i < people; ++i) {
+        Person person;
+        if (manager.people().getAt(caseId, i, person) && person.type == "Witness") {
+            ++witnesses;
+            if (person.interviewed) {
+                ++interviewed;
+            }
+        }
+    }
+    bool finished[STEP_COUNT] = {
+        visited[static_cast<int>(ScreenId::Evidence)],
+        visited[static_cast<int>(ScreenId::People)],
+        interviewed >= witnesses,
+        visited[static_cast<int>(ScreenId::Board)],
+        false
+    };
+    int step = 0;
+    while (step < STEP_COUNT - 1 && finished[step]) {
+        ++step;
+    }
+    goTarget = STEP_SCREENS[step];
+    stepLabel->setText(QString("OBJECTIVE · STEP %1 OF %2").arg(step + 1).arg(STEP_COUNT));
+    QString text = STEP_TEXT[step];
+    if (step == 2 && witnesses > 0) {
+        text += QString("  (%1 of %2 done)").arg(interviewed).arg(witnesses);
+    }
+    objectiveText->setText(text);
+    dots->setProgress(step, STEP_COUNT);
+    bool here = goTarget == activeScreen;
+    goButton->setText(here ? "YOU ARE HERE" : "GO  ▶");
+    goButton->setEnabled(!here);
     countsLine->setText(QString("EVIDENCE %1 · PEOPLE %2").arg(evidence).arg(people));
 
     int total = manager.board().vertexCount(caseId);

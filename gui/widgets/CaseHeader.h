@@ -5,10 +5,9 @@
 #include "core/CaseManager.h"
 
 class QLabel;
-class HeaderTab;
+class QPushButton;
 class CaseGauge;
-
-const int HEADER_TAB_COUNT = 6;
+class StepDots;
 
 class CaseHeader : public QWidget
 {
@@ -26,6 +25,12 @@ private:
     CaseManager& manager;
     QLabel* caseLine;
     QLabel* countsLine;
-    HeaderTab* tabs[HEADER_TAB_COUNT];
+    QLabel* stepLabel;
+    QLabel* objectiveText;
+    QPushButton* goButton;
+    QPushButton* deskButton;
+    StepDots* dots;
     CaseGauge* gauge;
+    ScreenId activeScreen;
+    ScreenId goTarget;
 };
